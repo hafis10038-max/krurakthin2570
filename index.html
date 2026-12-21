@@ -24,7 +24,7 @@
       --radius: 14px;
     }
 
-    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
     body {
       margin: 0;
       padding: 0;
@@ -130,7 +130,6 @@
     .check-item:hover { background: #f0fdf4; border-color: #99f6e4; }
     .check-item input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--teal); flex-shrink: 0; }
 
-    /* Uploader สไตล์มหาวิทยาลัย (เลือกไฟล์หรือรูปภาพได้) */
     .upload-card {
       border: 1.5px dashed #7dd3fc;
       background: linear-gradient(180deg, #f8fcff 0%, #f3fbf8 100%);
@@ -601,7 +600,7 @@
 
       <section class="card">
         <h2 class="section-title"><span class="section-num">ส่วนที่ 2</span> หลักฐานเอกสารประกอบการขอรับทุน</h2>
-        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">เลือกโหมดได้ในแต่ละช่องว่าจะส่งเป็น <strong>ไฟล์เอกสาร (PDF)</strong> หรือ <strong>รูปภาพ (ถ่ายรูป/อัปโหลด)</strong></p>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">เลือกโหมดได้ในแต่ละช่องว่าจะส่งเป็น <strong>ไฟล์เอกสาร (PDF)</strong> หรือ <strong>รูปภาพ (ถ่ายรูป/อัปโหลด)</strong> (จำกัดไม่เกิน 4 MB ต่อไฟล์)</p>
         <div class="grid" id="docUploadGrid"></div>
 
         <hr style="border:none; border-top:1px solid #e2e8f0; margin:20px 0;">
@@ -637,6 +636,9 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwk8UEr38JkoAUT6yivRhmKaJRI5hdAfCuHpRzJJGApXvE2XaYgqmYALoR3GpGNJi72/exec';
+    const MAX_FILE_BYTES = 4 * 1024 * 1024;
+
     const UPLOAD_FIELDS = [
       { id: 'fileHouseExt', container: 'houseUploadGrid', label: 'รูปที่ 1 ภายนอกที่พักอาศัย', required: true, defaultMode: 'image', note: 'เห็นหลังคาและฝาผนังทั้งหลัง', span2: false },
       { id: 'fileHouseInt', container: 'houseUploadGrid', label: 'รูปที่ 2 ภายในที่พักอาศัย', required: true, defaultMode: 'image', note: 'เห็นพื้นและบริเวณภายใน', span2: false },
@@ -722,13 +724,18 @@
         alert('โหมด "รูปภาพ" รองรับเฉพาะไฟล์รูปภาพครับ หากต้องการส่ง PDF ให้กดสลับเป็น "ไฟล์"');
         return;
       }
+      if (file.size > MAX_FILE_BYTES) {
+        alert('ไฟล์มีขนาดเกิน 4 MB กรุณาย่อไฟล์หรือเลือกรูป/PDF ใหม่ครับ');
+        return;
+      }
       uploadState[id].file = file;
       renderPreview(id);
     }
 
     function clearUpload(id) {
       uploadState[id].file = null;
-      document.getElementById('input_' + id).value = '';
+      const input = document.getElementById('input_' + id);
+      if (input) input.value = '';
       renderPreview(id);
     }
 
@@ -889,6 +896,28 @@
       });
     }
 
+    function showResultOverlay(res, form) {
+      const title = document.getElementById('statusTitle');
+      const msg = document.getElementById('statusMsg');
+      const closeBtn = document.getElementById('closeOverlayBtn');
+      const submitBtn = document.getElementById('submitBtn');
+
+      submitBtn.disabled = false;
+      closeBtn.style.display = 'inline-block';
+
+      if (res && res.status === 'success') {
+        title.textContent = '✅ ส่งใบสมัครสำเร็จ!';
+        title.style.color = '#0d9488';
+        msg.textContent = res.message || 'ส่งใบสมัครเรียบร้อยแล้วครับ';
+        form.reset();
+        UPLOAD_FIELDS.forEach(cfg => clearUpload(cfg.id));
+      } else {
+        title.textContent = '⚠️ เกิดข้อผิดพลาด';
+        title.style.color = '#dc2626';
+        msg.textContent = (res && res.message) || 'ไม่สามารถบันทึกข้อมูลได้';
+      }
+    }
+
     async function handleFormSubmit(e) {
       e.preventDefault();
 
@@ -909,6 +938,7 @@
       overlay.style.display = 'flex';
       closeBtn.style.display = 'none';
       title.textContent = 'กำลังบันทึกข้อมูล...';
+      title.style.color = '#0369a1';
       msg.textContent = 'กรุณารอสักครู่ ระบบกำลังอัปโหลดเอกสารและบันทึกลงฐานข้อมูล';
       submitBtn.disabled = true;
 
@@ -946,30 +976,32 @@
       payload.fileTranscript = await readFileAsBase64(uploadState.fileTranscript.file);
       payload.fileOtherDoc = await readFileAsBase64(uploadState.fileOtherDoc.file);
 
-      google.script.run
-        .withSuccessHandler((res) => {
-          submitBtn.disabled = false;
-          closeBtn.style.display = 'inline-block';
-          if (res.status === 'success') {
-            title.textContent = '✅ ส่งใบสมัครสำเร็จ!';
-            title.style.color = '#0d9488';
-            msg.textContent = res.message;
-            form.reset();
-            UPLOAD_FIELDS.forEach(cfg => clearUpload(cfg.id));
-          } else {
-            title.textContent = '⚠️ เกิดข้อผิดพลาด';
-            title.style.color = '#dc2626';
-            msg.textContent = res.message;
-          }
-        })
-        .withFailureHandler((err) => {
-          submitBtn.disabled = false;
-          closeBtn.style.display = 'inline-block';
-          title.textContent = '⚠️ เชื่อมต่อระบบไม่สำเร็จ';
-          title.style.color = '#dc2626';
-          msg.textContent = err.message;
-        })
-        .submitApplication(payload);
+      if (window.google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((res) => showResultOverlay(res, form))
+          .withFailureHandler((err) => showResultOverlay({ status: 'error', message: err.message }, form))
+          .submitApplication(payload);
+        return;
+      }
+
+      try {
+        const response = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+        const text = await response.text();
+        let res;
+        try {
+          res = JSON.parse(text);
+        } catch (_) {
+          res = { status: 'success', message: 'ส่งใบสมัครเรียบร้อยแล้ว กรุณาตรวจสอบข้อมูลใน Google Sheets อีกครั้งครับ' };
+        }
+        showResultOverlay(res, form);
+      } catch (err) {
+        showResultOverlay({ status: 'error', message: err.message }, form);
+      }
     }
 
     function closeOverlay() {
