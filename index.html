@@ -986,20 +986,63 @@
       }
 
       try {
-        const response = await fetch(GAS_WEB_APP_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
-          redirect: 'follow'
+        await new Promise((resolve, reject) => {
+          const iframeName = 'gas_post_frame_' + Date.now();
+          const iframe = document.createElement('iframe');
+          iframe.name = iframeName;
+          iframe.style.display = 'none';
+
+          const postForm = document.createElement('form');
+          postForm.method = 'POST';
+          postForm.action = GAS_WEB_APP_URL;
+          postForm.target = iframeName;
+          postForm.style.display = 'none';
+
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'payload';
+          input.value = JSON.stringify(payload);
+          postForm.appendChild(input);
+
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error('หมดเวลาการเชื่อมต่อกับ Google Apps Script'));
+          }, 45000);
+
+          function cleanup() {
+            clearTimeout(timer);
+            setTimeout(() => {
+              iframe.remove();
+              postForm.remove();
+            }, 1000);
+          }
+
+          iframe.onload = () => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve();
+          };
+
+          iframe.onerror = () => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error('ไม่สามารถส่งข้อมูลไปยัง Google Apps Script ได้'));
+          };
+
+          document.body.appendChild(iframe);
+          document.body.appendChild(postForm);
+          postForm.submit();
         });
-        const text = await response.text();
-        let res;
-        try {
-          res = JSON.parse(text);
-        } catch (_) {
-          res = { status: 'success', message: 'ส่งใบสมัครเรียบร้อยแล้ว กรุณาตรวจสอบข้อมูลใน Google Sheets อีกครั้งครับ' };
-        }
-        showResultOverlay(res, form);
+
+        showResultOverlay({
+          status: 'success',
+          message: 'ส่งใบสมัครเรียบร้อยแล้ว กรุณาตรวจสอบข้อมูลและไฟล์ใน Google Sheets / Drive ครับ'
+        }, form);
       } catch (err) {
         showResultOverlay({ status: 'error', message: err.message }, form);
       }
