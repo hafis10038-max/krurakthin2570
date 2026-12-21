@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ใบสมัครโครงการครูรัก(ษ์)ถิ่น รุ่นที่ 7 | มหาวิทยาลัยทักษิณ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --blue: #0284c7;
+      --blue-dark: #0369a1;
+      --teal: #0d9488;
+      --green: #10b981;
+      --bg-page: #f2f7fa;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --border-focus: #0284c7;
+      --danger: #dc2626;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .hero-header {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 45%, #0d9488 82%, #059669 100%);
+      color: #fff;
+      padding: 38px 20px 48px;
+      text-align: center;
+      box-shadow: 0 6px 22px rgba(12, 74, 110, 0.2);
+      border-bottom: 4px solid rgba(255, 255, 255, 0.22);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      backdrop-filter: blur(4px);
+    }
+    .hero-header h1 { margin: 6px 0; font-size: 1.8rem; font-weight: 700; letter-spacing: 0.2px; }
+    .hero-header p { margin: 4px 0 0; font-size: 1.02rem; opacity: 0.96; }
+
+    .container { max-width: 940px; margin: -26px auto 54px; padding: 0 16px; }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      border: 1px solid #dbe6ef;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+      margin: 0 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e0f2fe;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-num {
+      background: linear-gradient(135deg, var(--blue-dark), var(--green));
+      color: #fff;
+      font-size: 0.85rem;
+      padding: 3px 11px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .col-span-2 { grid-column: span 2; }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; color: #1e293b; }
+    .req { color: var(--danger); margin-left: 2px; }
+    .hint { font-size: 0.83rem; color: var(--text-muted); margin-top: 4px; display: block; }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      background-color: #fff;
+      color: var(--text-main);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+    textarea { resize: vertical; min-height: 90px; }
+
+    .check-list { display: flex; flex-direction: column; gap: 10px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .check-item:hover { background: #f0fdf4; border-color: #99f6e4; }
+    .check-item input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--teal); flex-shrink: 0; }
+
+    /* Uploader สไตล์มหาวิทยาลัย (เลือกไฟล์หรือรูปภาพได้) */
+    .upload-card {
+      border: 1.5px dashed #7dd3fc;
+      background: linear-gradient(180deg, #f8fcff 0%, #f3fbf8 100%);
+      border-radius: 12px;
+      padding: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .upload-card.dragover {
+      border-color: var(--teal);
+      background: #ecfdf5;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+    }
+    .upload-card.has-file {
+      border-style: solid;
+      border-color: #14b8a6;
+      background: #ffffff;
+    }
+    .upload-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--blue-dark), var(--teal));
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+    }
+    .upload-drop {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      padding: 6px 2px;
+    }
+    .upload-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #e0f2fe, #ccfbf1);
+      color: var(--blue-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .upload-meta { flex: 1; min-width: 0; }
+    .upload-title { font-size: 0.9rem; font-weight: 600; color: #0f172a; }
+    .upload-sub { font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .upload-preview {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .upload-preview.show { display: flex; }
+    .upload-preview img {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+    .pdf-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .preview-info { flex: 1; min-width: 0; font-size: 0.84rem; }
+    .preview-name { font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preview-size { color: var(--text-muted); font-size: 0.78rem; }
+    .btn-clear-file {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-clear-file:hover { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .sr-file-input { display: none; }
+
+    #map {
+      height: 300px;
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      z-index: 1;
+    }
+    .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .btn-gps {
+      background: linear-gradient(90deg, var(--blue-dark), var(--teal));
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .coord-display {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: #f1f5f9;
+      padding: 7px 12px;
+      border-radius: 8px;
+    }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table.family-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+      font-size: 0.88rem;
+    }
+    table.family-table th {
+      background: linear-gradient(180deg, #e0f2fe, #d1fae5);
+      color: #0c4a6e;
+      padding: 9px 6px;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      font-weight: 600;
+    }
+    table.family-table td { border: 1px solid #cbd5e1; padding: 4px; }
+    table.family-table input, table.family-table select {
+      padding: 6px;
+      font-size: 0.85rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+    .btn-del {
+      background: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      border-radius: 7px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .income-summary-box {
+      margin-top: 14px;
+      background: linear-gradient(to right, #f0f9ff, #ecfdf5);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: space-between;
+    }
+    .summary-stat strong { color: var(--blue-dark); font-size: 1.15rem; }
+
+    .submit-area { text-align: center; margin-top: 24px; }
+    .btn-submit {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 45%, #0d9488 85%, #059669 100%);
+      color: #fff;
+      border: none;
+      padding: 14px 44px;
+      border-radius: 999px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.32);
+    }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    #statusOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .status-box {
+      background: #fff;
+      padding: 28px 32px;
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+    }
+
+    @media (max-width: 720px) {
+      .grid, .grid-3 { grid-template-columns: 1fr; }
+      .col-span-2 { grid-column: span 1; }
+      .card { padding: 18px 16px; }
+      .hero-header h1 { font-size: 1.42rem; }
+      .btn-submit { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero-header">
+    <div class="hero-badge">กสศ. • คณะศึกษาศาสตร์ มหาวิทยาลัยทักษิณ วิทยาเขตพัทลุง</div>
+    <h1>ใบสมัครขอรับทุนการศึกษา</h1>
+    <p>โครงการครูรัก(ษ์)ถิ่น รุ่นที่ 7 | ปีการศึกษา 2570</p>
+  </header>
+
+  <main class="container">
+    <form id="appForm" onsubmit="handleFormSubmit(event)">
+
+      <section class="card">
+        <h2 class="section-title"><span class="section-num">1.1</span> คุณสมบัติผู้สมัครขอรับทุน</h2>
+        <div class="check-list">
+          <label class="check-item"><input type="checkbox" name="q_thai" value="ใช่"><span>มีสัญชาติไทย</span></label>
+          <label class="check-item"><input type="checkbox" name="q_m6" value="ใช่"><span>กำลังศึกษาชั้นมัธยมศึกษาปีที่ 6 หรือเทียบเท่า และคาดว่าจะสำเร็จการศึกษาในปีการศึกษา 2569</span></label>
+          <label class="check-item"><input type="checkbox" name="q_poor" value="ใช่"><span>เป็นนักเรียนที่ครอบครัวมีฐานะยากจนตามเกณฑ์การคัดกรองผู้ขาดแคลนทุนทรัพย์จากระบบปัจจัยพื้นฐานนักเรียนยากจน (สพฐ.)</span></label>
+          <label class="check-item"><input type="checkbox" name="q_local" value="ใช่"><span>บิดา หรือมารดา หรือผู้ปกครอง และผู้ขอรับทุน มีภูมิลำเนาอยู่ในเขตตำบลซึ่งเป็นที่ตั้งของโรงเรียนพื้นที่ห่างไกล ไม่น้อยกว่า 3 ปีติดต่อกันจนถึงวันสมัคร</span></label>
+          <label class="check-item"><input type="checkbox" name="q_gpax" value="ใช่"><span>มีเกรดเฉลี่ย 5 ภาคการศึกษาในระดับ ม.ปลาย หรือเทียบเท่า ไม่ต่ำกว่า 2.70</span></label>
+          <label class="check-item"><input type="checkbox" name="q_attitude" value="ใช่"><span>มีเจตคติที่ดีต่อวิชาชีพครู และมีความตั้งใจจะเป็นครูในพื้นที่ห่างไกลซึ่งเป็นท้องถิ่นของตน</span></label>
+          <label class="check-item"><input type="checkbox" name="q_activity" value="ใช่"><span>มีประสบการณ์ในการทำหรือเข้าร่วมกิจกรรมสร้างสรรค์เพื่อส่วนรวม</span></label>
+          <label class="check-item"><input type="checkbox" name="q_conduct1" value="ใช่"><span>ไม่มีความประพฤติที่ส่อว่าจะเป็นอุปสรรคต่อการศึกษาในระหว่างรับทุน</span></label>
+          <label class="check-item"><input type="checkbox" name="q_conduct2" value="ใช่"><span>ไม่มีความประพฤติเสื่อมเสียหรือบกพร่องในศีลธรรมอันดี</span></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span class="section-num">1.2</span> ประสบการณ์และกิจกรรม</h2>
+        <div class="form-group">
+          <label>กิจกรรมที่เกี่ยวข้องกับวิชาชีพครู / กิจกรรมในโรงเรียนพื้นที่ห่างไกล</label>
+          <textarea name="teacherActivities" placeholder="ระบุ: ชื่อกิจกรรม | หน่วยงาน | ปี พ.ศ."></textarea>
+        </div>
+        <div class="form-group">
+          <label>กิจกรรมสร้างสรรค์เพื่อส่วนรวมที่เคยเข้าร่วม</label>
+          <textarea name="publicActivities" placeholder="ระบุ: ชื่อกิจกรรม | หน่วยงาน | ปี พ.ศ."></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span class="section-num">1.3</span> ประวัติส่วนตัวนักเรียน</h2>
+        <div class="grid">
+          <div class="form-group">
+            <label>ชื่อ-นามสกุล (ภาษาไทย) <span class="req">*</span></label>
+            <input type="text" name="fullNameTh" required placeholder="เช่น นายสมชาย ใจดี">
+          </div>
+          <div class="form-group">
+            <label>ชื่อ-นามสกุล (ภาษาอังกฤษ) <span class="req">*</span></label>
+            <input type="text" name="fullNameEn" required placeholder="e.g. Mr. Somchai Jaidee">
+          </div>
+          <div class="form-group">
+            <label>วัน เดือน ปีเกิด <span class="req">*</span></label>
+            <input type="date" name="dob" required>
+          </div>
+          <div class="form-group">
+            <label>เลขประจำตัวประชาชน <span class="req">*</span></label>
+            <input type="text" name="citizenId" maxlength="13" required placeholder="กรอกตัวเลข 13 หลัก">
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group"><label>สัญชาติ</label><input type="text" name="nationality" value="ไทย"></div>
+          <div class="form-group"><label>อายุ (ปี / เดือน)</label><input type="text" name="age" placeholder="เช่น 18 ปี 4 เดือน"></div>
+          <div class="form-group">
+            <label>เพศ</label>
+            <select name="gender">
+              <option value="ชาย">ชาย</option>
+              <option value="หญิง">หญิง</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+          <div class="form-group"><label>ศาสนา</label><input type="text" name="religion" placeholder="เช่น อิสลาม / พุทธ"></div>
+          <div class="form-group">
+            <label>หมู่เลือด</label>
+            <select name="bloodType">
+              <option value="">-- เลือก --</option>
+              <option value="A">A</option><option value="B">B</option>
+              <option value="AB">AB</option><option value="O">O</option>
+            </select>
+          </div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:16px 0;">
+        <div class="grid-3">
+          <div class="form-group col-span-2">
+            <label>ชื่อสถานศึกษาที่กำลังศึกษา <span class="req">*</span></label>
+            <input type="text" name="schoolName" required placeholder="ชื่อโรงเรียน">
+          </div>
+          <div class="form-group">
+            <label>ระดับชั้นที่กำลังศึกษา</label>
+            <select name="educationLevel">
+              <option value="มัธยมศึกษาปีที่ 6/เทียบเท่า">ม.6 / เทียบเท่า</option>
+              <option value="กศน.">กศน.</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+          <div class="form-group"><label>อำเภอ (สถานศึกษา)</label><input type="text" name="schoolDistrict"></div>
+          <div class="form-group"><label>จังหวัด (สถานศึกษา)</label><input type="text" name="schoolProvince"></div>
+        </div>
+        <div class="form-group">
+          <label>หลักสูตรที่สมัคร</label>
+          <input type="text" name="program" value="คณะศึกษาศาสตร์ ม.ทักษิณ วิทยาเขตพัทลุง สาขาวิชาศึกษาศาสตร์ วิชาเอกภาษาไทย" readonly style="background:#f1f5f9;">
+        </div>
+
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:16px 0;">
+        <div class="grid">
+          <div class="form-group col-span-2">
+            <label>ที่อยู่ตามบัตรประจำตัวประชาชน <span class="req">*</span></label>
+            <textarea name="idAddress" required placeholder="บ้านเลขที่, หมู่ที่, ซอย, ถนน, ตำบล, อำเภอ, จังหวัด, รหัสไปรษณีย์"></textarea>
+          </div>
+          <div class="form-group">
+            <label>เบอร์โทรศัพท์ (ตามบัตร/หลัก) <span class="req">*</span></label>
+            <input type="tel" name="idPhone" required placeholder="0xx-xxx-xxxx">
+          </div>
+          <div class="form-group">
+            <label>เบอร์โทรศัพท์ (ปัจจุบัน)</label>
+            <input type="tel" name="currentPhone" placeholder="ถ้าเหมือนด้านซ้ายเว้นว่างได้">
+          </div>
+          <div class="form-group col-span-2">
+            <label>ที่อยู่ปัจจุบัน (กรณีไม่ตรงกับบัตรประจำตัวประชาชน)</label>
+            <textarea name="currentAddress" placeholder="หากตรงกับบัตรประชาชนสามารถเว้นว่างได้"></textarea>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:12px;">
+          <label>ปักหมุดตำแหน่งที่พักอาศัยปัจจุบัน (เชื่อมต่อ Google Maps)</label>
+          <div class="map-toolbar">
+            <button type="button" class="btn-gps" onclick="getCurrentLocation()">📍 ดึงตำแหน่งปัจจุบันของฉัน</button>
+            <a href="https://www.google.com/maps" target="_blank" rel="noopener" class="btn-secondary">🗺️ เปิด Google Maps</a>
+            <span class="coord-display" id="coordText">คลิกบนแผนที่เพื่อปักหมุดตำแหน่งบ้าน</span>
+          </div>
+          <input type="hidden" name="lat" id="lat">
+          <input type="hidden" name="lng" id="lng">
+          <div id="map"></div>
+          <div class="form-group" style="margin-top:10px; margin-bottom:0;">
+            <label style="font-size:0.88rem; color:#475569;">หากดึง GPS ไม่ได้ สามารถวางลิงก์หรือพิกัดจาก Google Maps ได้ที่นี่</label>
+            <input type="text" name="mapsManual" id="mapsManual" placeholder="เช่น https://maps.app.goo.gl/... หรือ 7.8105, 99.9465" oninput="parseManualCoords(this.value)">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span class="section-num">1.4 - 1.6</span> ข้อมูลสุขภาพ การศึกษา และผู้ติดต่อฉุกเฉิน</h2>
+        <div class="grid-3">
+          <div class="form-group"><label>โรคประจำตัว</label><input type="text" name="disease" placeholder="ไม่มีใส่ -"></div>
+          <div class="form-group"><label>วิธีการรักษา</label><input type="text" name="treatment" placeholder="ไม่มีใส่ -"></div>
+          <div class="form-group"><label>แพ้ยา / อื่นๆ</label><input type="text" name="allergy" placeholder="ไม่มีใส่ -"></div>
+        </div>
+        <div class="grid" style="margin-top:8px;">
+          <div class="form-group">
+            <label>ประเภทเกรดเฉลี่ยสะสม <span class="req">*</span></label>
+            <select name="gpaxType">
+              <option value="5 ภาคการศึกษา (ม.ปลาย)">เกรดเฉลี่ยสะสม 5 ภาคการศึกษา (ม.ปลาย)</option>
+              <option value="4 ภาคการศึกษา (ยังไม่ครบ 5 ภาค)">เกรดเฉลี่ยสะสม 4 ภาคการศึกษา</option>
+              <option value="กศน. ก่อนภาคเรียนสุดท้าย">เกรดเฉลี่ยสะสมก่อนภาคเรียนสุดท้าย (กศน.)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>เกรดเฉลี่ยสะสม (GPAX) <span class="req">*</span></label>
+            <input type="number" step="0.01" min="0" max="4" name="gpaxValue" required placeholder="เช่น 3.45">
+          </div>
+        </div>
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;">
+        <div class="grid">
+          <div class="form-group"><label>บุคคลติดต่อฉุกเฉิน (ชื่อ-นามสกุล) <span class="req">*</span></label><input type="text" name="emergencyName" required></div>
+          <div class="form-group"><label>เกี่ยวข้องกับผู้สมัครเป็น <span class="req">*</span></label><input type="text" name="emergencyRelation" required placeholder="เช่น บิดา / มารดา"></div>
+          <div class="form-group"><label>โทรศัพท์บ้าน</label><input type="tel" name="emergencyHomePhone"></div>
+          <div class="form-group"><label>โทรศัพท์มือถือ <span class="req">*</span></label><input type="tel" name="emergencyMobile" required></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span class="section-num">1.7 - 1.8</span> ภาพถ่ายที่พักอาศัย และคำถามสำหรับผู้สมัคร</h2>
+        <div class="form-group">
+          <label>ประเภทภาพถ่ายที่พักอาศัย</label>
+          <select name="housePhotoType">
+            <option value="ที่พักอาศัย/หอพัก">ที่พักอาศัย / หอพัก</option>
+            <option value="ครัวเรือนสถาบัน">ครัวเรือนสถาบัน</option>
+            <option value="ภาพคู่ป้ายชื่อสถานศึกษา (กรณีอนุโลม)">ภาพคู่ป้ายชื่อสถานศึกษา (กรณีอนุโลม)</option>
+          </select>
+        </div>
+        <div class="grid" id="houseUploadGrid"></div>
+        <div class="form-group" style="margin-top:14px;">
+          <label>คำถาม: อะไรคือสิ่งที่ทำให้คุณรักและภาคภูมิใจในบ้านเกิดของตนเอง และหากวันหนึ่งคุณได้เป็นครู คุณจะนำความรักและความภาคภูมิใจนั้นไปถ่ายทอดให้กับนักเรียนอย่างไร <span class="req">*</span></label>
+          <textarea name="essayAnswer" rows="5" required placeholder="พิมพ์คำตอบของท่านให้ชัดเจนและตรงประเด็น..."></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span class="section-num">1.9</span> ข้อมูลสมาชิกและรายได้ครัวเรือน</h2>
+        <p class="hint" style="margin-top:-8px;">สมาชิกที่อาศัยอยู่ในครัวเรือนเดียวกันตั้งแต่ 2 เดือนขึ้นไปและมีค่าใช้จ่ายร่วมกัน (รวมตัวนักเรียน)</p>
+        <div class="table-wrap">
+          <table class="family-table" id="familyTable">
+            <thead>
+              <tr>
+                <th style="width:52px;">คนที่</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>ความสัมพันธ์</th>
+                <th style="width:78px;">อายุ</th>
+                <th>การศึกษาสูงสุด</th>
+                <th>พิการ/โรคเรื้อรัง</th>
+                <th>รายได้ต่อเดือน (บาท)</th>
+                <th style="width:62px;">ลบ</th>
+              </tr>
+            </thead>
+            <tbody id="familyBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" onclick="addFamilyRow()">+ เพิ่มสมาชิกในครัวเรือน</button>
+        </div>
+        <div class="income-summary-box">
+          <div class="summary-stat">จำนวนสมาชิก: <strong id="sumCount">1</strong> คน</div>
+          <div class="summary-stat">รวมรายได้ครัวเรือน: <strong id="sumIncome">0</strong> บาท/เดือน</div>
+          <div class="summary-stat">รายได้เฉลี่ยต่อคน: <strong id="avgIncome">0</strong> บาท/เดือน</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span class="section-num">ส่วนที่ 2</span> หลักฐานเอกสารประกอบการขอรับทุน</h2>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">เลือกโหมดได้ในแต่ละช่องว่าจะส่งเป็น <strong>ไฟล์เอกสาร (PDF)</strong> หรือ <strong>รูปภาพ (ถ่ายรูป/อัปโหลด)</strong></p>
+        <div class="grid" id="docUploadGrid"></div>
+
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:20px 0;">
+        <label class="check-item" style="background:#f0f9ff; border-color:#bae6fd;">
+          <input type="checkbox" id="agreeTerms" required>
+          <span>“ข้าพเจ้าขอรับรองว่าข้อความที่กรอกไว้ในใบสมัครและหลักฐานเอกสารประกอบการสมัครนี้เป็นความจริงทุกประการ โดยยินยอมให้มีการตรวจสอบข้อเท็จจริงเกี่ยวกับสภาพของครอบครัวและตัวข้าพเจ้า”</span>
+        </label>
+        <div class="grid" style="margin-top:14px;">
+          <div class="form-group">
+            <label>ลงชื่อผู้สมัคร (พิมพ์ชื่อ-นามสกุล) <span class="req">*</span></label>
+            <input type="text" name="signName" required placeholder="พิมพ์ชื่อ-นามสกุล เพื่อยืนยัน">
+          </div>
+          <div class="form-group">
+            <label>วันที่ลงนาม <span class="req">*</span></label>
+            <input type="date" name="signDate" id="signDate" required>
+          </div>
+        </div>
+
+        <div class="submit-area">
+          <button type="submit" class="btn-submit" id="submitBtn">ส่งใบสมัครขอรับทุน</button>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <div id="statusOverlay">
+    <div class="status-box">
+      <h3 id="statusTitle" style="margin-top:0; color:#0369a1;">กำลังบันทึกข้อมูล...</h3>
+      <p id="statusMsg" style="color:#475569;">กรุณารอสักครู่ ระบบกำลังอัปโหลดเอกสารและบันทึกลงฐานข้อมูล</p>
+      <button type="button" id="closeOverlayBtn" class="btn-gps" style="display:none; margin-top:12px;" onclick="closeOverlay()">ตกลง</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const UPLOAD_FIELDS = [
+      { id: 'fileHouseExt', container: 'houseUploadGrid', label: 'รูปที่ 1 ภายนอกที่พักอาศัย', required: true, defaultMode: 'image', note: 'เห็นหลังคาและฝาผนังทั้งหลัง', span2: false },
+      { id: 'fileHouseInt', container: 'houseUploadGrid', label: 'รูปที่ 2 ภายในที่พักอาศัย', required: true, defaultMode: 'image', note: 'เห็นพื้นและบริเวณภายใน', span2: false },
+      { id: 'fileIdCard', container: 'docUploadGrid', label: 'สำเนาบัตรประจำตัวประชาชน (เซ็นรับรอง)', required: true, defaultMode: 'file', note: 'PDF หรือรูปภาพ', span2: false },
+      { id: 'fileHouseRegStudent', container: 'docUploadGrid', label: 'สำเนาทะเบียนบ้านผู้สมัคร (เซ็นรับรอง)', required: true, defaultMode: 'file', note: 'PDF หรือรูปภาพ', span2: false },
+      { id: 'fileHouseRegParent', container: 'docUploadGrid', label: 'สำเนาทะเบียนบ้านผู้ปกครอง (เซ็นรับรอง)', required: true, defaultMode: 'file', note: 'PDF หรือรูปภาพ', span2: false },
+      { id: 'fileTranscript', container: 'docUploadGrid', label: 'ใบรายงานผลการเรียน (ปพ.1)', required: true, defaultMode: 'file', note: 'PDF หรือรูปภาพ', span2: false },
+      { id: 'fileOtherDoc', container: 'docUploadGrid', label: 'เอกสารอื่นๆ (ถ้ามี)', required: false, defaultMode: 'file', note: 'PDF หรือรูปภาพ', span2: true }
+    ];
+
+    const uploadState = {};
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 KB';
+      const kb = bytes / 1024;
+      return kb >= 1024 ? (kb / 1024).toFixed(2) + ' MB' : kb.toFixed(1) + ' KB';
+    }
+
+    function renderUploaders() {
+      UPLOAD_FIELDS.forEach((cfg) => {
+        const target = document.getElementById(cfg.container);
+        uploadState[cfg.id] = { mode: cfg.defaultMode, file: null };
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'form-group' + (cfg.span2 ? ' col-span-2' : '');
+        wrapper.innerHTML = `
+          <label>${cfg.label} ${cfg.required ? '<span class="req">*</span>' : ''}</label>
+          <div class="upload-card" id="card_${cfg.id}">
+            <div class="upload-top">
+              <span style="font-size:0.8rem; color:#475569;">${cfg.note}</span>
+              <div class="mode-switch" role="group">
+                <button type="button" class="mode-btn ${cfg.defaultMode === 'file' ? 'active' : ''}" id="btnFile_${cfg.id}" onclick="setUploadMode('${cfg.id}', 'file')">ไฟล์</button>
+                <button type="button" class="mode-btn ${cfg.defaultMode === 'image' ? 'active' : ''}" id="btnImg_${cfg.id}" onclick="setUploadMode('${cfg.id}', 'image')">รูปภาพ</button>
+              </div>
+            </div>
+            <label class="upload-drop" for="input_${cfg.id}">
+              <div class="upload-icon" id="icon_${cfg.id}">${cfg.defaultMode === 'image' ? '🖼️' : '📄'}</div>
+              <div class="upload-meta">
+                <div class="upload-title" id="title_${cfg.id}">${cfg.defaultMode === 'image' ? 'เลือกรูปภาพหรือถ่ายรูป' : 'เลือกไฟล์เอกสาร (PDF / ภาพ)'}</div>
+                <div class="upload-sub" id="sub_${cfg.id}">ลากไฟล์มาวางที่นี่ หรือคลิกเพื่อเลือก</div>
+              </div>
+            </label>
+            <input type="file" class="sr-file-input" id="input_${cfg.id}" accept="${cfg.defaultMode === 'image' ? 'image/*' : '.pdf,image/*'}" onchange="onFileSelected('${cfg.id}', this.files[0])">
+            <div class="upload-preview" id="preview_${cfg.id}"></div>
+          </div>
+        `;
+        target.appendChild(wrapper);
+
+        const card = document.getElementById('card_' + cfg.id);
+        ['dragenter', 'dragover'].forEach(ev => {
+          card.addEventListener(ev, (e) => { e.preventDefault(); card.classList.add('dragover'); });
+        });
+        ['dragleave', 'drop'].forEach(ev => {
+          card.addEventListener(ev, (e) => { e.preventDefault(); card.classList.remove('dragover'); });
+        });
+        card.addEventListener('drop', (e) => {
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) onFileSelected(cfg.id, f);
+        });
+      });
+    }
+
+    function setUploadMode(id, mode) {
+      uploadState[id].mode = mode;
+      uploadState[id].file = null;
+
+      const input = document.getElementById('input_' + id);
+      input.value = '';
+      input.accept = mode === 'image' ? 'image/*' : '.pdf,image/*';
+
+      document.getElementById('btnFile_' + id).classList.toggle('active', mode === 'file');
+      document.getElementById('btnImg_' + id).classList.toggle('active', mode === 'image');
+      document.getElementById('icon_' + id).textContent = mode === 'image' ? '🖼️' : '📄';
+      document.getElementById('title_' + id).textContent = mode === 'image' ? 'เลือกรูปภาพหรือถ่ายรูป' : 'เลือกไฟล์เอกสาร (PDF / ภาพ)';
+      document.getElementById('sub_' + id).textContent = 'ลากไฟล์มาวางที่นี่ หรือคลิกเพื่อเลือก';
+      renderPreview(id);
+    }
+
+    function onFileSelected(id, file) {
+      if (!file) return;
+      const mode = uploadState[id].mode;
+      if (mode === 'image' && !file.type.startsWith('image/')) {
+        alert('โหมด "รูปภาพ" รองรับเฉพาะไฟล์รูปภาพครับ หากต้องการส่ง PDF ให้กดสลับเป็น "ไฟล์"');
+        return;
+      }
+      uploadState[id].file = file;
+      renderPreview(id);
+    }
+
+    function clearUpload(id) {
+      uploadState[id].file = null;
+      document.getElementById('input_' + id).value = '';
+      renderPreview(id);
+    }
+
+    function renderPreview(id) {
+      const file = uploadState[id].file;
+      const card = document.getElementById('card_' + id);
+      const preview = document.getElementById('preview_' + id);
+
+      if (!file) {
+        card.classList.remove('has-file');
+        preview.classList.remove('show');
+        preview.innerHTML = '';
+        return;
+      }
+
+      card.classList.add('has-file');
+      preview.classList.add('show');
+
+      if (file.type.startsWith('image/')) {
+        const url = URL.createObjectURL(file);
+        preview.innerHTML = `
+          <img src="${url}" alt="ตัวอย่างรูปภาพ">
+          <div class="preview-info">
+            <div class="preview-name">${file.name}</div>
+            <div class="preview-size">${formatBytes(file.size)} • รูปภาพ</div>
+          </div>
+          <button type="button" class="btn-clear-file" onclick="clearUpload('${id}')">ลบออก</button>
+        `;
+      } else {
+        preview.innerHTML = `
+          <div class="pdf-badge">PDF</div>
+          <div class="preview-info">
+            <div class="preview-name">${file.name}</div>
+            <div class="preview-size">${formatBytes(file.size)} • ไฟล์เอกสาร</div>
+          </div>
+          <button type="button" class="btn-clear-file" onclick="clearUpload('${id}')">ลบออก</button>
+        `;
+      }
+    }
+
+    renderUploaders();
+
+    document.getElementById('signDate').valueAsDate = new Date();
+
+    const defaultLat = 7.8105;
+    const defaultLng = 99.9465;
+    const map = L.map('map').setView([defaultLat, defaultLng], 12);
+    L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=th', {
+      maxZoom: 20,
+      attribution: '&copy; Google Maps'
+    }).addTo(map);
+
+    let marker = null;
+    function setMarker(lat, lng) {
+      if (marker) {
+        marker.setLatLng([lat, lng]);
+      } else {
+        marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+        marker.on('dragend', function(e) {
+          const pos = e.target.getLatLng();
+          updateCoordFields(pos.lat, pos.lng);
+        });
+      }
+      map.setView([lat, lng], 16);
+      updateCoordFields(lat, lng);
+    }
+
+    function updateCoordFields(lat, lng) {
+      const fLat = Number(lat).toFixed(6);
+      const fLng = Number(lng).toFixed(6);
+      document.getElementById('lat').value = fLat;
+      document.getElementById('lng').value = fLng;
+      document.getElementById('coordText').textContent = `พิกัด: ${fLat}, ${fLng}`;
+    }
+
+    function parseManualCoords(val) {
+      const match = String(val || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (match) setMarker(parseFloat(match[1]), parseFloat(match[2]));
+    }
+
+    map.on('click', (e) => setMarker(e.latlng.lat, e.latlng.lng));
+
+    function getCurrentLocation() {
+      const txt = document.getElementById('coordText');
+      if (!navigator.geolocation) {
+        txt.textContent = 'อุปกรณ์นี้ไม่รองรับ GPS กรุณาวางลิงก์/พิกัดด้านล่าง';
+        return;
+      }
+      txt.textContent = 'กำลังค้นหาตำแหน่งปัจจุบัน...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => setMarker(pos.coords.latitude, pos.coords.longitude),
+        () => { txt.textContent = 'เบราว์เซอร์บล็อก GPS ในหน้านี้ กรุณาคลิกบนแผนที่หรือวางลิงก์ด้านล่าง'; },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function renumberFamilyRows() {
+      document.querySelectorAll('#familyBody tr').forEach((tr, idx) => {
+        tr.querySelector('.row-num').textContent = idx + 1;
+      });
+    }
+
+    function addFamilyRow() {
+      const rows = document.querySelectorAll('#familyBody tr');
+      if (rows.length >= 7) { alert('เพิ่มสมาชิกได้สูงสุด 7 คนตามแบบฟอร์มครับ'); return; }
+      const tr = document.createElement('tr');
+      const isFirst = rows.length === 0;
+      tr.innerHTML = `
+        <td class="row-num" style="text-align:center;">${rows.length + 1}</td>
+        <td><input type="text" class="fam-name" placeholder="ชื่อ-นามสกุล"></td>
+        <td><input type="text" class="fam-rel" placeholder="${isFirst ? 'ตัวนักเรียน' : 'เช่น บิดา/มารดา'}"></td>
+        <td><input type="number" class="fam-age" min="0"></td>
+        <td><input type="text" class="fam-edu" placeholder="เช่น ม.6"></td>
+        <td>
+          <select class="fam-health">
+            <option value="ไม่มี">ไม่มี</option>
+            <option value="มีความพิการ">มีความพิการ</option>
+            <option value="มีโรคเรื้อรัง">มีโรคเรื้อรัง</option>
+          </select>
+        </td>
+        <td><input type="number" class="fam-income" value="0" min="0" oninput="calcFamilyIncome()"></td>
+        <td style="text-align:center;"><button type="button" class="btn-del" onclick="removeFamilyRow(this)">ลบ</button></td>
+      `;
+      document.getElementById('familyBody').appendChild(tr);
+      calcFamilyIncome();
+    }
+
+    function removeFamilyRow(btn) {
+      if (document.querySelectorAll('#familyBody tr').length <= 1) {
+        alert('ต้องมีสมาชิกอย่างน้อย 1 คน (ตัวนักเรียน)');
+        return;
+      }
+      btn.closest('tr').remove();
+      renumberFamilyRows();
+      calcFamilyIncome();
+    }
+
+    function calcFamilyIncome() {
+      const rows = document.querySelectorAll('#familyBody tr');
+      let total = 0;
+      rows.forEach(r => { total += parseFloat(r.querySelector('.fam-income').value) || 0; });
+      const count = rows.length || 1;
+      document.getElementById('sumCount').textContent = count;
+      document.getElementById('sumIncome').textContent = total.toLocaleString('th-TH');
+      document.getElementById('avgIncome').textContent = (total / count).toLocaleString('th-TH', { maximumFractionDigits: 2 });
+    }
+
+    addFamilyRow();
+    addFamilyRow();
+    addFamilyRow();
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve) => {
+        if (!file) { resolve(null); return; }
+        const reader = new FileReader();
+        reader.onload = (e) => resolve({ name: file.name, mimeType: file.type, data: e.target.result.split(',')[1] });
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      for (const cfg of UPLOAD_FIELDS) {
+        if (cfg.required && !uploadState[cfg.id].file) {
+          alert(`กรุณาแนบ "${cfg.label}" ก่อนส่งใบสมัครครับ`);
+          document.getElementById('card_' + cfg.id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
+
+      const overlay = document.getElementById('statusOverlay');
+      const title = document.getElementById('statusTitle');
+      const msg = document.getElementById('statusMsg');
+      const closeBtn = document.getElementById('closeOverlayBtn');
+      const submitBtn = document.getElementById('submitBtn');
+
+      overlay.style.display = 'flex';
+      closeBtn.style.display = 'none';
+      title.textContent = 'กำลังบันทึกข้อมูล...';
+      msg.textContent = 'กรุณารอสักครู่ ระบบกำลังอัปโหลดเอกสารและบันทึกลงฐานข้อมูล';
+      submitBtn.disabled = true;
+
+      const form = document.getElementById('appForm');
+      const fd = new FormData(form);
+      const payload = {};
+      fd.forEach((value, key) => { payload[key] = value; });
+
+      const famRows = document.querySelectorAll('#familyBody tr');
+      const famList = [];
+      let totalInc = 0;
+      famRows.forEach((r, idx) => {
+        const name = r.querySelector('.fam-name').value.trim();
+        const rel = r.querySelector('.fam-rel').value.trim();
+        const age = r.querySelector('.fam-age').value;
+        const edu = r.querySelector('.fam-edu').value.trim();
+        const health = r.querySelector('.fam-health').value;
+        const inc = parseFloat(r.querySelector('.fam-income').value) || 0;
+        totalInc += inc;
+        if (name || rel) {
+          famList.push(`${idx + 1}) ${name} (${rel}, อายุ ${age}, ${edu}, สุขภาพ:${health}, รายได้:${inc} บาท)`);
+        }
+      });
+      payload.familyCount = famRows.length;
+      payload.totalIncome = totalInc;
+      payload.avgIncome = (totalInc / (famRows.length || 1)).toFixed(2);
+      payload.familySummary = famList.join(' | ');
+      payload.declaration = `ยินยอม | ลงชื่อ: ${payload.signName || ''} | วันที่: ${payload.signDate || ''}`;
+
+      payload.fileHouseExt = await readFileAsBase64(uploadState.fileHouseExt.file);
+      payload.fileHouseInt = await readFileAsBase64(uploadState.fileHouseInt.file);
+      payload.fileIdCard = await readFileAsBase64(uploadState.fileIdCard.file);
+      payload.fileHouseRegStudent = await readFileAsBase64(uploadState.fileHouseRegStudent.file);
+      payload.fileHouseRegParent = await readFileAsBase64(uploadState.fileHouseRegParent.file);
+      payload.fileTranscript = await readFileAsBase64(uploadState.fileTranscript.file);
+      payload.fileOtherDoc = await readFileAsBase64(uploadState.fileOtherDoc.file);
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          submitBtn.disabled = false;
+          closeBtn.style.display = 'inline-block';
+          if (res.status === 'success') {
+            title.textContent = '✅ ส่งใบสมัครสำเร็จ!';
+            title.style.color = '#0d9488';
+            msg.textContent = res.message;
+            form.reset();
+            UPLOAD_FIELDS.forEach(cfg => clearUpload(cfg.id));
+          } else {
+            title.textContent = '⚠️ เกิดข้อผิดพลาด';
+            title.style.color = '#dc2626';
+            msg.textContent = res.message;
+          }
+        })
+        .withFailureHandler((err) => {
+          submitBtn.disabled = false;
+          closeBtn.style.display = 'inline-block';
+          title.textContent = '⚠️ เชื่อมต่อระบบไม่สำเร็จ';
+          title.style.color = '#dc2626';
+          msg.textContent = err.message;
+        })
+        .submitApplication(payload);
+    }
+
+    function closeOverlay() {
+      document.getElementById('statusOverlay').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
